@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export default function PrestamosApp() {
+  const [clientes, setClientes] = useState([]);
+  const [nombre, setNombre] = useState("");
+  const [monto, setMonto] = useState("");
+  const [dias, setDias] = useState("");
+  const [recorrido, setRecorrido] = useState(0);
+
+  const agregarCliente = () => {
+    if (!nombre || !monto || !dias) return;
+
+    const prestamo = {
+      id: Date.now(),
+      nombre,
+      monto: parseFloat(monto),
+      dias: parseInt(dias),
+      pagado: false,
+    };
+
+    setClientes([...clientes, prestamo]);
+    setNombre("");
+    setMonto("");
+    setDias("");
+    setRecorrido(recorrido + 1);
+  };
+
+  const marcarPagado = (id) => {
+    setClientes(
+      clientes.map((c) =>
+        c.id === id ? { ...c, pagado: !c.pagado } : c
+      )
+    );
+  };
+
+  const eliminarCliente = (id) => {
+    setClientes(clientes.filter((c) => c.id !== id));
+    setRecorrido(recorrido - 1);
+  };
+
+  const totalPrestado = clientes.reduce(
+    (acc, c) => acc + c.monto,
+    0
+  );
+
+  const totalPendiente = clientes
+    .filter((c) => !c.pagado)
+    .reduce((acc, c) => acc + c.monto, 0);
+
+  return (
+    <div className="p-6 space-y-4 max-w-xl mx-auto">
+      <Card>
+        <CardContent className="space-y-3 p-4">
+          <h2 className="text-xl font-bold">📋 Nuevo Préstamo</h2>
+          <Input
+            placeholder="Nombre del cliente"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+          />
+          <Input
+            type="number"
+            placeholder="Monto"
+            value={monto}
+            onChange={(e) => setMonto(e.target.value)}
+          />
+          <Input
+            type="number"
+            placeholder="Días"
+            value={dias}
+            onChange={(e) => setDias(e.target.value)}
+          />
+          <Button onClick={agregarCliente}>Agregar</Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-4">
+          <h2 className="text-xl font-bold mb-2">👥 Clientes</h2>
+          {clientes.length === 0 && (
+            <p className="text-gray-500">No hay préstamos cargados</p>
+          )}
+          <ul className="space-y-2">
+            {clientes.map((c) => (
+              <li
+                key={c.id}
+                className="flex justify-between items-center bg-gray-100 p-2 rounded"
+              >
+                <div>
+                  <p className="font-semibold">{c.nombre}</p>
+                  <p>
+                    💵 ${c.monto} – 📆 {c.dias} días
+                  </p>
+                  <p>
+                    Estado:{" "}
+                    {c.pagado ? "✅ Pagado" : "❌ Pendiente"}
+                  </p>
+                </div>
+                <div className="space-x-2">
+                  <Button
+                    size="sm"
+                    onClick={() => marcarPagado(c.id)}
+                  >
+                    {c.pagado ? "Desmarcar" : "Pagar"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => eliminarCliente(c.id)}
+                  >
+                    Eliminar
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-4 space-y-2">
+          <h2 className="text-xl font-bold">📊 Resumen</h2>
+          <p>Total prestado: ${totalPrestado}</p>
+          <p>Total pendiente: ${totalPendiente}</p>
+          <p>📍 Recorrido diario: {recorrido} clientes</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
